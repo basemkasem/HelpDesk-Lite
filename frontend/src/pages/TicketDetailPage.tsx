@@ -168,7 +168,7 @@ export function TicketDetailPage() {
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>
         )}
 
-        {isStaff && (
+        {isStaff && ticket.assigneeId && ticket.status !== 'Closed' && (
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h3 className="mb-3 font-semibold text-slate-900">Update status</h3>
             <select
@@ -194,7 +194,7 @@ export function TicketDetailPage() {
           </section>
         )}
 
-        {isStaff && (
+        {isStaff && ticket.status !== 'Closed' && (
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h3 className="mb-3 font-semibold text-slate-900">Assign ticket</h3>
             <select
@@ -220,34 +220,36 @@ export function TicketDetailPage() {
           </section>
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="mb-3 font-semibold text-slate-900">Add comment</h3>
-          <textarea
-            rows={4}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder={isStaff ? 'Reply to employee or add internal note...' : 'Add a comment...'}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          {isStaff && (
-            <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
-              <input
-                type="checkbox"
-                checked={isInternal}
-                onChange={(e) => setIsInternal(e.target.checked)}
-              />
-              Internal note (hidden from employee)
-            </label>
-          )}
-          <button
-            type="button"
-            disabled={!comment.trim() || addComment.isPending}
-            onClick={() => void handleComment()}
-            className="mt-2 w-full rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-60"
-          >
-            {addComment.isPending ? 'Posting...' : 'Post comment'}
-          </button>
-        </section>
+        {ticket.status !== 'Closed' && (
+          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h3 className="mb-3 font-semibold text-slate-900">Add comment</h3>
+            <textarea
+              rows={4}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder={isStaff ? 'Reply to employee or add internal note...' : 'Add a comment...'}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            {isStaff && (
+              <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={isInternal}
+                  onChange={(e) => setIsInternal(e.target.checked)}
+                />
+                Internal note (hidden from employee)
+              </label>
+            )}
+            <button
+              type="button"
+              disabled={!comment.trim() || addComment.isPending}
+              onClick={() => void handleComment()}
+              className="mt-2 w-full rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-60"
+            >
+              {addComment.isPending ? 'Posting...' : 'Post comment'}
+            </button>
+          </section>
+        )}
       </aside>
     </div>
   );

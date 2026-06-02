@@ -9,7 +9,7 @@ public static class TicketStatusTransitions
 {
     private static readonly Dictionary<TicketStatus, TicketStatus[]> AllowedTransitions = new()
     {
-        [TicketStatus.New] = [TicketStatus.Assigned, TicketStatus.Closed],
+        [TicketStatus.New] = [TicketStatus.Closed, TicketStatus.InProgress, TicketStatus.WaitingForUser],
         [TicketStatus.Assigned] =
         [
             TicketStatus.InProgress,
@@ -20,12 +20,11 @@ public static class TicketStatusTransitions
         [TicketStatus.InProgress] =
         [
             TicketStatus.WaitingForUser,
-            TicketStatus.Resolved,
-            TicketStatus.Assigned
+            TicketStatus.Resolved
         ],
         [TicketStatus.WaitingForUser] = [TicketStatus.InProgress, TicketStatus.Resolved],
         [TicketStatus.Resolved] = [TicketStatus.Closed, TicketStatus.InProgress],
-        [TicketStatus.Closed] = [TicketStatus.InProgress]
+        [TicketStatus.Closed] = []
     };
 
     public static bool CanTransition(TicketStatus from, TicketStatus to, bool isManagerOverride) =>

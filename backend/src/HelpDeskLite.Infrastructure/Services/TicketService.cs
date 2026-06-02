@@ -167,9 +167,9 @@ public class TicketService(
             ChangedAt = now
         });
 
-        if (newStatus == TicketStatus.Assigned && ticket.AssigneeId is null)
+        if (newStatus != TicketStatus.New && newStatus != TicketStatus.Closed && ticket.AssigneeId is null)
         {
-            // Encourage assignment when moving to Assigned without assignee
+            throw new BadRequestException($"Cannot set status to {newStatus} when the ticket is unassigned.");
         }
 
         await context.SaveChangesAsync(cancellationToken);

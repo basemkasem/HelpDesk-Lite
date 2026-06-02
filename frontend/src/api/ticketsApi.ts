@@ -26,7 +26,7 @@ export async function getTickets(): Promise<Ticket[]> {
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to load tickets'));
+    throw new Error(getApiErrorMessage(error, 'Failed to load tickets'), { cause: error });
   }
 }
 
@@ -38,7 +38,7 @@ export async function getTicketDetail(id: string): Promise<TicketDetail> {
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to load ticket'));
+    throw new Error(getApiErrorMessage(error, 'Failed to load ticket'), { cause: error });
   }
 }
 
@@ -50,7 +50,7 @@ export async function getTicketHistory(id: string): Promise<TicketActivity[]> {
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to load history'));
+    throw new Error(getApiErrorMessage(error, 'Failed to load history'), { cause: error });
   }
 }
 
@@ -70,7 +70,7 @@ export async function createTicket(form: CreateTicketForm): Promise<Ticket> {
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to submit ticket'));
+    throw new Error(getApiErrorMessage(error, 'Failed to submit ticket'), { cause: error });
   }
 }
 
@@ -82,7 +82,7 @@ export async function updateTicketStatus(id: string, request: UpdateTicketStatus
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to update status'));
+    throw new Error(getApiErrorMessage(error, 'Failed to update status'), { cause: error });
   }
 }
 
@@ -94,7 +94,7 @@ export async function assignTicket(id: string, request: AssignTicketRequest): Pr
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to assign ticket'));
+    throw new Error(getApiErrorMessage(error, 'Failed to assign ticket'), { cause: error });
   }
 }
 
@@ -106,7 +106,7 @@ export async function addTicketComment(id: string, request: CreateTicketCommentR
     }
     return data.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Failed to add comment'));
+    throw new Error(getApiErrorMessage(error, 'Failed to add comment'), { cause: error });
   }
 }
 
