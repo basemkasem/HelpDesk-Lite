@@ -10,8 +10,6 @@ HelpDesk Lite is an internal support ticketing platform that helps employees rep
 
 The solution is a .NET 10 Web API with a React frontend, PostgreSQL persistence, and JWT-based authentication. Configuration is driven by `appsettings.Development.json` for local development.
 
-**Project location:** `/mnt/my_ntfs_drive/Career/iCareer/Technical Phase/HelpDesk Lite/`
-
 ## Suggested future enhancements
 
 | Area | Ideas |
