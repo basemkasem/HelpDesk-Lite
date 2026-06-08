@@ -35,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IEmailService, ConsoleEmailService>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         services.AddScoped<IAuditService, AuditService>();

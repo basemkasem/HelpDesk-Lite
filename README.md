@@ -224,7 +224,35 @@ dotnet ef database update -p src/HelpDeskLite.Infrastructure -s src/HelpDeskLite
 
 **Test as agent:** `agent@helpdesk.local` / `Agent123!` — open a ticket, change status, assign, add internal/public comments.
 
-### Epic 4: Dashboard & Visibility
+### Epic 5: Notifications
+
+In-app and email notification infrastructure for ticket lifecycle events.
+
+**Triggers:** ticket created (confirmation + critical → managers), status changed/resolved/closed, assigned, comment added (internal → staff only).
+
+**API endpoints:**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/notifications` | Paginated history |
+| GET | `/api/notifications/unread-count` | Badge count |
+| PATCH | `/api/notifications/{id}/read` | Mark one read |
+| PATCH | `/api/notifications/read-all` | Mark all read |
+| DELETE | `/api/notifications/{id}` | Delete one |
+| DELETE | `/api/notifications` | Delete all |
+| GET | `/api/notifications/preferences` | User preferences |
+| PUT | `/api/notifications/preferences` | Update preferences |
+
+Apply migration:
+
+```bash
+cd backend
+dotnet ef database update -p src/HelpDeskLite.Infrastructure -s src/HelpDeskLite.Api
+```
+
+Email is stubbed via `ConsoleEmailService` (logs + audit). Unread badge polls every 30 seconds.
+
+## Epic 4: Dashboard & Visibility
 
 Role-based dashboards with KPIs, searchable ticket queues, and manager reporting.
 

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { NotificationBell } from './notifications/NotificationBell';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm font-medium ${isActive ? 'text-indigo-600' : 'text-slate-600 hover:text-slate-900'}`;
@@ -31,6 +32,7 @@ export function AppLayout() {
             </nav>
           </div>
           <div className="flex items-center gap-4">
+            <NotificationBell />
             {user && (
               <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium text-indigo-800">
                 {user.role}
