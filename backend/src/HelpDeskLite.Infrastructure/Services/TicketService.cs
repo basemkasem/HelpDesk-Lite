@@ -6,6 +6,7 @@ using HelpDeskLite.Domain.Entities;
 using HelpDeskLite.Domain.Enums;
 using HelpDeskLite.Domain.Exceptions;
 using HelpDeskLite.Infrastructure.Data;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace HelpDeskLite.Infrastructure.Services;
@@ -18,8 +19,10 @@ public class TicketService(
     ITicketNumberGenerator ticketNumberGenerator,
     IFileStorageService fileStorageService,
     IAuditService auditService,
+    INotificationService notificationService,
     AppDbContext context,
-    IOptions<FileStorageSettings> fileStorageOptions) : ITicketService
+    IOptions<FileStorageSettings> fileStorageOptions,
+    ILogger<TicketService> logger) : ITicketService
 {
     private readonly FileStorageSettings _fileSettings = fileStorageOptions.Value;
 
@@ -118,6 +121,30 @@ public class TicketService(
             $"{{\"ticketNumber\":\"{ticketNumber}\"}}", cancellationToken);
 
         ticket.Category = category;
+
+        await TryNotifyAsync(() => notificationService.CreateNotificationAsync(
+            userId,
+            ticketId,
+            NotificationType.TicketCreated,
+            "Ticket submitted",
+            $"Your ticket {ticketNumber} has been submitted successfully.",
+            cancellationToken));
+
+        if (request.Priority == TicketPriority.Critical)
+        {
+            var managers = await userRepository.GetByRolesAsync([UserRole.ManagerAdmin], cancellationToken);
+            foreach (var manager in managers)
+            {
+                await TryNotifyAsync(() => notificationService.CreateNotificationAsync(
+                    manager.Id,
+                    ticketId,
+                    NotificationType.TicketCreated,
+                    "Critical ticket created",
+                    $"Critical ticket {ticketNumber}: {ticket.Title}",
+                    cancellationToken));
+            }
+        }
+
         return MapTicket(ticket);
     }
 
@@ -173,6 +200,30 @@ public class TicketService(
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        var statusNotificationType = newStatus switch
+        {
+            TicketStatus.Resolved => NotificationType.TicketResolved,
+            TicketStatus.Closed => NotificationType.TicketClosed,
+            _ => NotificationType.StatusChanged
+        };
+
+        var statusMessage = newStatus switch
+        {
+            TicketStatus.Resolved => $"Ticket {ticket.TicketNumber} has been resolved.",
+            TicketStatus.Closed => $"Ticket {ticket.TicketNumber} has been closed.",
+            _ => $"Ticket {ticket.TicketNumber} status changed from {oldStatus} to {ticket.Status}."
+        };
+
+        await NotifyTicketStakeholdersAsync(
+            ticket,
+            userId,
+            statusNotificationType,
+            $"Ticket {ticket.TicketNumber} updated",
+            statusMessage,
+            staffOnly: false,
+            cancellationToken);
+
         return (await GetTicketDetailAsync(id, cancellationToken))!;
     }
 
@@ -236,6 +287,20 @@ public class TicketService(
         });
 
         await context.SaveChangesAsync(cancellationToken);
+
+        var assigneeName = request.AssigneeId.HasValue
+            ? (await userRepository.GetByIdAsync(request.AssigneeId.Value, cancellationToken))?.FullName ?? "an agent"
+            : "Unassigned";
+
+        await NotifyTicketStakeholdersAsync(
+            ticket,
+            userId,
+            NotificationType.TicketAssigned,
+            $"Ticket {ticket.TicketNumber} assigned",
+            $"Ticket {ticket.TicketNumber} has been assigned to {assigneeName}.",
+            staffOnly: false,
+            cancellationToken);
+
         return (await GetTicketDetailAsync(id, cancellationToken))!;
     }
 
@@ -275,6 +340,21 @@ public class TicketService(
         await context.SaveChangesAsync(cancellationToken);
 
         var author = await userRepository.GetByIdAsync(userId, cancellationToken);
+
+        if (ticket is not null)
+        {
+            await NotifyTicketStakeholdersAsync(
+                ticket,
+                userId,
+                NotificationType.CommentAdded,
+                $"New comment on {ticket.TicketNumber}",
+                request.IsInternal
+                    ? $"An internal note was added to ticket {ticket.TicketNumber}."
+                    : $"A new comment was added to ticket {ticket.TicketNumber}.",
+                staffOnly: request.IsInternal,
+                cancellationToken);
+        }
+
         return new TicketCommentDto
         {
             Id = comment.Id,
@@ -411,6 +491,65 @@ public class TicketService(
         if (role is not (UserRole.SupportAgent or UserRole.ManagerAdmin))
         {
             throw new ForbiddenException("Only support staff can perform this action.");
+        }
+    }
+
+    private async Task NotifyTicketStakeholdersAsync(
+        Ticket ticket,
+        Guid actorId,
+        NotificationType type,
+        string title,
+        string message,
+        bool staffOnly,
+        CancellationToken cancellationToken)
+    {
+        var recipientIds = new List<Guid> { ticket.CreatedByUserId };
+        if (ticket.AssigneeId.HasValue)
+        {
+            recipientIds.Add(ticket.AssigneeId.Value);
+        }
+
+        recipientIds = recipientIds
+            .Distinct()
+            .Where(id => id != actorId)
+            .ToList();
+
+        if (staffOnly)
+        {
+            var staffIds = new List<Guid>();
+            foreach (var recipientId in recipientIds)
+            {
+                var user = await userRepository.GetByIdAsync(recipientId, cancellationToken);
+                if (user?.Role is UserRole.SupportAgent or UserRole.ManagerAdmin)
+                {
+                    staffIds.Add(recipientId);
+                }
+            }
+
+            recipientIds = staffIds;
+        }
+
+        foreach (var recipientId in recipientIds)
+        {
+            await TryNotifyAsync(() => notificationService.CreateNotificationAsync(
+                recipientId,
+                ticket.Id,
+                type,
+                title,
+                message,
+                cancellationToken));
+        }
+    }
+
+    private async Task TryNotifyAsync(Func<Task> notifyAction)
+    {
+        try
+        {
+            await notifyAction();
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to send notification");
         }
     }
 
