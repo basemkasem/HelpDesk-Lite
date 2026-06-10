@@ -2,6 +2,8 @@
 
 HelpDesk Lite is an internal support ticketing platform that helps employees report issues and gives support teams the tools to track, prioritize, and resolve them. The application covers the full ticket journey — from submission and categorization through assignment, status workflow, comments, dashboards, and notifications — with role-based access for employees, support agents, and managers.
 
+![Main employee view Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧١١١٧.png)
+
 **What it does today**
 
 - **Employees** submit tickets with attachments, track progress on a personal dashboard, and receive updates when agents act on their requests.
@@ -12,29 +14,29 @@ The solution is a .NET 10 Web API with a React frontend, PostgreSQL persistence,
 
 ## Suggested future enhancements
 
-| Area | Ideas |
-|------|-------|
-| Authentication | Refresh token rotation, SSO/OIDC integration, password reset, MFA |
-| SLA & escalation | Response/resolution timers, auto-escalation rules, breach alerts |
-| Notifications | Real SMTP/email provider, WebSocket or SignalR live updates, digest emails |
-| Analytics | Advanced reporting, export to CSV/PDF, BI integration |
-| Knowledge base | Full KB article management, search, and deflection metrics |
-| Operations | Audit log UI, ticket merge/split, canned responses, custom fields |
-| Platform | Multi-tenant support, API rate limiting, horizontal scaling |
+| Area             | Ideas                                                                      |
+| ---------------- | -------------------------------------------------------------------------- |
+| Authentication   | Refresh token rotation, SSO/OIDC integration, password reset, MFA          |
+| SLA & escalation | Response/resolution timers, auto-escalation rules, breach alerts           |
+| Notifications    | Real SMTP/email provider, WebSocket or SignalR live updates, digest emails |
+| Analytics        | Advanced reporting, export to CSV/PDF, BI integration                      |
+| Knowledge base   | Full KB article management, search, and deflection metrics                 |
+| Operations       | Audit log UI, ticket merge/split, canned responses, custom fields          |
+| Platform         | Multi-tenant support, API rate limiting, horizontal scaling                |
 
 ---
 
 ## Stack
 
-| Layer | Technology |
-|-------|------------|
-| Backend | ASP.NET Core Web API (.NET 10) |
-| ORM | Entity Framework Core + PostgreSQL |
-| Auth | JWT + RBAC (Employee, SupportAgent, ManagerAdmin) |
-| Frontend | React + TypeScript + Vite + TailwindCSS |
-| State | React Query + Context API |
-| Validation | FluentValidation |
-| Passwords | ASP.NET Identity `PasswordHasher` |
+| Layer      | Technology                                        |
+| ---------- | ------------------------------------------------- |
+| Backend    | ASP.NET Core Web API (.NET 10)                    |
+| ORM        | Entity Framework Core + PostgreSQL                |
+| Auth       | JWT + RBAC (Employee, SupportAgent, ManagerAdmin) |
+| Frontend   | React + TypeScript + Vite + TailwindCSS           |
+| State      | React Query + Context API                         |
+| Validation | FluentValidation                                  |
+| Passwords  | ASP.NET Identity `PasswordHasher`                 |
 
 ## Quick start
 
@@ -55,10 +57,10 @@ CREATE DATABASE helpdesk_lite;
 
 **Configuration** — edit `backend/src/HelpDeskLite.Api/appsettings.Development.json`:
 
-| Setting | Default (development) |
-|---------|------------------------|
+| Setting                               | Default (development)                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `ConnectionStrings:DefaultConnection` | `Host=localhost;Port=5432;Database=helpdesk_lite;Username=postgres;Password=123456` |
-| `Jwt:SigningKey` | Dev-only signing key (min 32 characters) |
+| `Jwt:SigningKey`                      | Dev-only signing key (min 32 characters)                                            |
 
 Production secrets should use environment variables or user secrets, not committed JSON.
 
@@ -109,42 +111,44 @@ dotnet dev-certs https --trust
 
 JWT authentication with role-based authorization. All protected API routes require a valid Bearer token unless marked public.
 
+![Login Page Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٢١٣٠.png)
+
 ### Roles
 
-| Role | Description |
-|------|-------------|
-| `Employee` | Submit and view own tickets; public comments only |
-| `SupportAgent` | Full queue access, assignment, status updates, internal notes |
+| Role           | Description                                                         |
+| -------------- | ------------------------------------------------------------------- |
+| `Employee`     | Submit and view own tickets; public comments only                   |
+| `SupportAgent` | Full queue access, assignment, status updates, internal notes       |
 | `ManagerAdmin` | All agent capabilities plus manager dashboards and status overrides |
 
 ### Authorization policies
 
 Policies are applied at the controller/action level. Higher roles inherit lower-tier access.
 
-| Policy | Roles allowed | Typical use |
-|--------|---------------|-------------|
-| `EmployeePolicy` | Employee, SupportAgent, ManagerAdmin | Ticket list, create, view own tickets |
-| `SupportAgentPolicy` | SupportAgent, ManagerAdmin | Queue, assign, status change, reports |
-| `ManagerPolicy` | ManagerAdmin only | Manager dashboard metrics |
+| Policy               | Roles allowed                        | Typical use                           |
+| -------------------- | ------------------------------------ | ------------------------------------- |
+| `EmployeePolicy`     | Employee, SupportAgent, ManagerAdmin | Ticket list, create, view own tickets |
+| `SupportAgentPolicy` | SupportAgent, ManagerAdmin           | Queue, assign, status change, reports |
+| `ManagerPolicy`      | ManagerAdmin only                    | Manager dashboard metrics             |
 
 Resource-level checks (e.g. employees cannot view another user's ticket) are enforced in application services.
 
 ### Authentication endpoints
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| `POST` | `/api/auth/login` | Public | Authenticate with email and password; returns JWT access token and user profile |
-| `POST` | `/api/auth/logout` | Bearer | Invalidate session server-side (audit log) |
-| `GET` | `/api/auth/me` | Bearer | Return the current authenticated user's profile |
-| `POST` | `/api/auth/refresh` | Public | Reserved — returns `501 Not Implemented` (refresh token rotation planned) |
+| Method | Path                | Auth   | Description                                                                     |
+| ------ | ------------------- | ------ | ------------------------------------------------------------------------------- |
+| `POST` | `/api/auth/login`   | Public | Authenticate with email and password; returns JWT access token and user profile |
+| `POST` | `/api/auth/logout`  | Bearer | Invalidate session server-side (audit log)                                      |
+| `GET`  | `/api/auth/me`      | Bearer | Return the current authenticated user's profile                                 |
+| `POST` | `/api/auth/refresh` | Public | Reserved — returns `501 Not Implemented` (refresh token rotation planned)       |
 
 ### Seed users (Development)
 
-| Email | Password | Role |
-|-------|----------|------|
-| employee@helpdesk.local | Employee123! | Employee |
-| agent@helpdesk.local | Agent123! | SupportAgent |
-| admin@helpdesk.local | Admin123! | ManagerAdmin |
+| Email                   | Password     | Role         |
+| ----------------------- | ------------ | ------------ |
+| employee@helpdesk.local | Employee123! | Employee     |
+| agent@helpdesk.local    | Agent123!    | SupportAgent |
+| admin@helpdesk.local    | Admin123!    | ManagerAdmin |
 
 ### API examples
 
@@ -191,11 +195,11 @@ curl -k -X POST https://localhost:5001/api/auth/logout \
 
 ### Authorization test matrix
 
-| User | Login | GET /api/tickets | GET /api/tickets/{otherUserTicket} |
-|------|-------|------------------|-------------------------------------|
-| Employee | OK | Own only | 403 |
-| SupportAgent | OK | All | OK |
-| ManagerAdmin | OK | All | OK |
+| User         | Login | GET /api/tickets | GET /api/tickets/{otherUserTicket} |
+| ------------ | ----- | ---------------- | ---------------------------------- |
+| Employee     | OK    | Own only         | 403                                |
+| SupportAgent | OK    | All              | OK                                 |
+| ManagerAdmin | OK    | All              | OK                                 |
 
 ### Security notes
 
@@ -232,13 +236,15 @@ Employees can submit tickets at **http://localhost:5173/tickets/new** with:
 - Optional file attachments (configurable size/type limits in `FileStorage` settings)
 - Live knowledge base suggestions while typing the description
 
+![Add Ticket Page Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٢٧٠١.png)
+
 **API endpoints:**
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST` | `/api/tickets` | Create ticket (`multipart/form-data`) |
-| `GET` | `/api/categories` | List active categories |
-| `GET` | `/api/knowledgebase/suggestions?description=` | KB article suggestions |
+| Method | Path                                          | Description                           |
+| ------ | --------------------------------------------- | ------------------------------------- |
+| `POST` | `/api/tickets`                                | Create ticket (`multipart/form-data`) |
+| `GET`  | `/api/categories`                             | List active categories                |
+| `GET`  | `/api/knowledgebase/suggestions?description=` | KB article suggestions                |
 
 ---
 
@@ -248,17 +254,19 @@ Support agents and managers manage tickets through a full lifecycle on the ticke
 
 **Statuses:** New → Assigned → In Progress → Waiting for User → Resolved → Closed (invalid transitions blocked; managers can override).
 
+![Ticket Management View Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٢٩٤٩.png)
+
 **API endpoints:**
 
-| Method | Path | Who |
-|--------|------|-----|
-| `GET` | `/api/tickets` | Employee (own) / staff (all) |
-| `GET` | `/api/tickets/{id}` | Owner (employee) or staff |
-| `GET` | `/api/tickets/{id}/history` | Timeline (internal notes hidden from employees) |
-| `PATCH` | `/api/tickets/{id}/status` | Support agent / manager |
-| `PATCH` | `/api/tickets/{id}/assign` | Support agent / manager |
-| `POST` | `/api/tickets/{id}/comments` | All (employees: public only) |
-| `GET` | `/api/users/agents` | Staff (assignee dropdown) |
+| Method  | Path                         | Who                                             |
+| ------- | ---------------------------- | ----------------------------------------------- |
+| `GET`   | `/api/tickets`               | Employee (own) / staff (all)                    |
+| `GET`   | `/api/tickets/{id}`          | Owner (employee) or staff                       |
+| `GET`   | `/api/tickets/{id}/history`  | Timeline (internal notes hidden from employees) |
+| `PATCH` | `/api/tickets/{id}/status`   | Support agent / manager                         |
+| `PATCH` | `/api/tickets/{id}/assign`   | Support agent / manager                         |
+| `POST`  | `/api/tickets/{id}/comments` | All (employees: public only)                    |
+| `GET`   | `/api/users/agents`          | Staff (assignee dropdown)                       |
 
 **Test as agent:** `agent@helpdesk.local` / `Agent123!` — open a ticket, change status, assign, add internal/public comments.
 
@@ -268,24 +276,26 @@ Support agents and managers manage tickets through a full lifecycle on the ticke
 
 Role-based dashboards with KPIs, searchable ticket queues, and manager reporting.
 
-| Role | Route | Features |
-|------|-------|----------|
-| Employee | `/dashboard` | Open tickets, status overview, recent activity, quick create |
-| Support agent | `/dashboard`, `/queue` | Queue KPIs, filters, search, sort, pagination, bulk assign |
-| Manager | `/dashboard`, `/queue` | Workload, aging, resolution trends, delayed tickets |
+![Admin Dashboard View Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٣٢٤٣.png)
+
+| Role          | Route                  | Features                                                     |
+| ------------- | ---------------------- | ------------------------------------------------------------ |
+| Employee      | `/dashboard`           | Open tickets, status overview, recent activity, quick create |
+| Support agent | `/dashboard`, `/queue` | Queue KPIs, filters, search, sort, pagination, bulk assign   |
+| Manager       | `/dashboard`, `/queue` | Workload, aging, resolution trends, delayed tickets          |
 
 **API endpoints:**
 
-| Method | Path | Who |
-|--------|------|-----|
-| `GET` | `/api/dashboard/employee` | All authenticated users |
-| `GET` | `/api/dashboard/support-queue` | Support agent / manager |
-| `GET` | `/api/dashboard/manager` | Manager only |
-| `GET` | `/api/tickets/search` | All (scoped by role) |
-| `GET` | `/api/tickets/filter` | Alias of search |
-| `POST` | `/api/tickets/bulk-assign` | Support agent / manager |
-| `GET` | `/api/reports/workload` | Support agent / manager |
-| `GET` | `/api/reports/ticket-aging` | Support agent / manager |
+| Method | Path                           | Who                     |
+| ------ | ------------------------------ | ----------------------- |
+| `GET`  | `/api/dashboard/employee`      | All authenticated users |
+| `GET`  | `/api/dashboard/support-queue` | Support agent / manager |
+| `GET`  | `/api/dashboard/manager`       | Manager only            |
+| `GET`  | `/api/tickets/search`          | All (scoped by role)    |
+| `GET`  | `/api/tickets/filter`          | Alias of search         |
+| `POST` | `/api/tickets/bulk-assign`     | Support agent / manager |
+| `GET`  | `/api/reports/workload`        | Support agent / manager |
+| `GET`  | `/api/reports/ticket-aging`    | Support agent / manager |
 
 Dashboards refresh every 30 seconds via React Query polling.
 
@@ -297,17 +307,19 @@ In-app and email notification infrastructure for ticket lifecycle events.
 
 **Triggers:** ticket created (confirmation + critical → managers), status changed/resolved/closed, assigned, comment added (internal → staff only).
 
+![alt text](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٣٥٤٦.png)
+
 **API endpoints:**
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/notifications` | Paginated history |
-| `GET` | `/api/notifications/unread-count` | Badge count |
-| `PATCH` | `/api/notifications/{id}/read` | Mark one read |
-| `PATCH` | `/api/notifications/read-all` | Mark all read |
-| `DELETE` | `/api/notifications/{id}` | Delete one |
-| `DELETE` | `/api/notifications` | Delete all |
-| `GET` | `/api/notifications/preferences` | User preferences |
-| `PUT` | `/api/notifications/preferences` | Update preferences |
+| Method   | Path                              | Description        |
+| -------- | --------------------------------- | ------------------ |
+| `GET`    | `/api/notifications`              | Paginated history  |
+| `GET`    | `/api/notifications/unread-count` | Badge count        |
+| `PATCH`  | `/api/notifications/{id}/read`    | Mark one read      |
+| `PATCH`  | `/api/notifications/read-all`     | Mark all read      |
+| `DELETE` | `/api/notifications/{id}`         | Delete one         |
+| `DELETE` | `/api/notifications`              | Delete all         |
+| `GET`    | `/api/notifications/preferences`  | User preferences   |
+| `PUT`    | `/api/notifications/preferences`  | Update preferences |
 
 Email is stubbed via `ConsoleEmailService` (logs + audit). Unread badge polls every 30 seconds.
