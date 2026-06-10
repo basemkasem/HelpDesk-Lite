@@ -276,6 +276,7 @@ Support agents and managers manage tickets through a full lifecycle on the ticke
 
 Role-based dashboards with KPIs, searchable ticket queues, and manager reporting.
 
+<<<<<<< HEAD
 ![Admin Dashboard View Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٣٢٤٣.png)
 
 | Role          | Route                  | Features                                                     |
@@ -283,6 +284,18 @@ Role-based dashboards with KPIs, searchable ticket queues, and manager reporting
 | Employee      | `/dashboard`           | Open tickets, status overview, recent activity, quick create |
 | Support agent | `/dashboard`, `/queue` | Queue KPIs, filters, search, sort, pagination, bulk assign   |
 | Manager       | `/dashboard`, `/queue` | Workload, aging, resolution trends, delayed tickets          |
+=======
+Admin Dashboard:
+![Admin Dashboard View Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٣٢٤٣.png)
+
+Agent queue with ticket search functionality:
+![Queue View Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧٤٥٣١.png)
+| Role | Route | Features |
+| ------------- | ---------------------- | ------------------------------------------------------------ |
+| Employee | `/dashboard` | Open tickets, status overview, recent activity, quick create |
+| Support agent | `/dashboard`, `/queue` | Queue KPIs, filters, search, sort, pagination, bulk assign |
+| Manager | `/dashboard`, `/queue` | Workload, aging, resolution trends, delayed tickets |
+>>>>>>> 71b410e (Update Readme file with screenshots from the website)
 
 **API endpoints:**
 
