@@ -1,6 +1,14 @@
 # HelpDesk Lite
 
-HelpDesk Lite is an internal support ticketing platform that helps employees report issues and gives support teams the tools to track, prioritize, and resolve them. The application covers the full ticket journey — from submission and categorization through assignment, status workflow, comments, dashboards, and notifications — with role-based access for employees, support agents, and managers.
+The complete Product Requirements Document used to define the project scope, business requirements, user stories, MVP scope, and implementation roadmap can be found here:
+
+📄 [HelpDesk Lite PRD](./HelpDesk-Lite-PRD.pdf)
+
+---
+
+## Overview
+
+**From Business Problem to Engineering Product:** HelpDesk Lite bridges the gap between raw operational pain points and structured software architecture. Built from a comprehensive Product Requirement Document (PRD), this lightweight IT support ticketing workspace replaces chaotic, disconnected communication channels—like email threads, direct chat pings, and verbal updates—with a centralized, transparent, and role-based support workflow. It establishes clear ticket ownership, provides deep manager visibility, and delivers measurable resolution efficiency.
 
 ![Main employee view Screenshot](images/Screenshot_٢٠٢٦٠٦١٠_٠٧١١١٧.png)
 
